@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Industrial Scientific Corporate Website API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Product operations
+  - name: categories
+    description: Category operations
+  - name: services
+    description: Service operations
+  - name: activities
+    description: Activity / News / Promotions operations
+  - name: contact
+    description: Contact form operations
+  - name: quotation
+    description: Quotation request operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,236 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: Get all product categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /products:
+    get:
+      operationId: getProducts
+      tags: [products]
+      summary: Get products with optional filters
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProductById
+      tags: [products]
+      summary: Get a single product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /services:
+    get:
+      operationId: getServices
+      tags: [services]
+      summary: Get all services
+      parameters:
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /services/{id}:
+    get:
+      operationId: getServiceById
+      tags: [services]
+      summary: Get a single service by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Service details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceDetail"
+        "404":
+          description: Service not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /activities:
+    get:
+      operationId: getActivities
+      tags: [activities]
+      summary: Get activities / news / promotions
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [news, promotion, activity, article]
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+
+  /activities/{id}:
+    get:
+      operationId: getActivityById
+      tags: [activities]
+      summary: Get a single activity by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Activity details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityDetail"
+        "404":
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /contact:
+    post:
+      operationId: submitContactForm
+      tags: [contact]
+      summary: Submit contact form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactFormInput"
+      responses:
+        "200":
+          description: Contact form submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quotation:
+    post:
+      operationId: submitQuotation
+      tags: [quotation]
+      summary: Submit quotation request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuotationInput"
+      responses:
+        "200":
+          description: Quotation submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +274,347 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        nameTh:
+          type: string
+        nameEn:
+          type: string
+        descriptionTh:
+          type: string
+        descriptionEn:
+          type: string
+        image:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: number
+      required:
+        - id
+        - slug
+        - nameTh
+        - nameEn
+        - sortOrder
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        nameTh:
+          type: string
+        nameEn:
+          type: string
+        categoryId:
+          type: string
+        categoryName:
+          type: string
+        summaryTh:
+          type: string
+        summaryEn:
+          type: string
+        image:
+          type: string
+        brand:
+          type: string
+        modelNumber:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: number
+      required:
+        - id
+        - slug
+        - nameTh
+        - nameEn
+        - categoryId
+        - categoryName
+        - featured
+        - sortOrder
+
+    ProductDetail:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          properties:
+            descriptionTh:
+              type: string
+            descriptionEn:
+              type: string
+            images:
+              type: array
+              items:
+                type: string
+            technicalSpecs:
+              type: array
+              items:
+                $ref: "#/components/schemas/TechSpec"
+            videos:
+              type: array
+              items:
+                $ref: "#/components/schemas/VideoItem"
+            downloads:
+              type: array
+              items:
+                $ref: "#/components/schemas/DownloadItem"
+            relatedProductIds:
+              type: array
+              items:
+                type: string
+            applications:
+              type: array
+              items:
+                type: string
+
+    TechSpec:
+      type: object
+      properties:
+        labelTh:
+          type: string
+        labelEn:
+          type: string
+        value:
+          type: string
+        unit:
+          type: string
+      required:
+        - labelEn
+        - value
+
+    VideoItem:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+      required:
+        - title
+        - url
+
+    DownloadItem:
+      type: object
+      properties:
+        title:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: string
+        url:
+          type: string
+      required:
+        - title
+        - fileType
+        - url
+
+    Service:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        nameTh:
+          type: string
+        nameEn:
+          type: string
+        summaryTh:
+          type: string
+        summaryEn:
+          type: string
+        image:
+          type: string
+        icon:
+          type: string
+        featured:
+          type: boolean
+        sortOrder:
+          type: number
+      required:
+        - id
+        - slug
+        - nameTh
+        - nameEn
+        - featured
+        - sortOrder
+
+    ServiceDetail:
+      allOf:
+        - $ref: "#/components/schemas/Service"
+        - type: object
+          properties:
+            descriptionTh:
+              type: string
+            descriptionEn:
+              type: string
+            processTh:
+              type: string
+            processEn:
+              type: string
+            scopeItems:
+              type: array
+              items:
+                type: string
+            benefits:
+              type: array
+              items:
+                type: string
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        titleTh:
+          type: string
+        titleEn:
+          type: string
+        type:
+          type: string
+          enum: [news, promotion, activity, article]
+        excerptTh:
+          type: string
+        excerptEn:
+          type: string
+        image:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+        featured:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - slug
+        - titleTh
+        - titleEn
+        - type
+        - publishedAt
+        - featured
+
+    ActivityDetail:
+      allOf:
+        - $ref: "#/components/schemas/Activity"
+        - type: object
+          properties:
+            contentTh:
+              type: string
+            contentEn:
+              type: string
+            images:
+              type: array
+              items:
+                type: string
+
+    ContactFormInput:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+        companyName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        subject:
+          type: string
+          minLength: 2
+        message:
+          type: string
+          minLength: 10
+      required:
+        - fullName
+        - email
+        - subject
+        - message
+
+    QuotationItem:
+      type: object
+      properties:
+        productId:
+          type: string
+        productName:
+          type: string
+        quantity:
+          type: number
+          minimum: 1
+        note:
+          type: string
+      required:
+        - productId
+        - productName
+        - quantity
+
+    QuotationInput:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+        companyName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        address:
+          type: string
+        taxId:
+          type: string
+        projectName:
+          type: string
+        note:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuotationItem"
+          minItems: 1
+      required:
+        - fullName
+        - email
+        - items

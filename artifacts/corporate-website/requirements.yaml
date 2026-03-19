@@ -1,0 +1,26 @@
+packages:
+  "framer-motion": "For premium page transitions and scroll animations"
+  "zustand": "For global quotation cart state management and localStorage persistence"
+  "embla-carousel-react": "For the horizontal product and category sliders"
+  "react-hook-form": "For robust contact and quotation form handling"
+  "@hookform/resolvers": "For integrating Zod validation with react-hook-form"
+  "date-fns": "For formatting activity and news dates"
+
+images:
+  - path: "artifacts/corporate-website/public/images/hero-industry.png"
+    description: "Premium abstract dark industrial technology background with glowing blue nodes and precise geometric lines, shallow depth of field, 8k resolution"
+    aspect_ratio: "16:9"
+  - path: "artifacts/corporate-website/public/images/about-lab.png"
+    description: "Modern pristine scientific laboratory environment with advanced analytical instruments, clean white and steel aesthetic with soft blue lighting, professional photography"
+    aspect_ratio: "16:9"
+  - path: "artifacts/corporate-website/public/images/pattern-dot.png"
+    description: "Subtle minimalist dot grid pattern on white background, very low opacity, architectural technical drawing style"
+    aspect_ratio: "1:1"
+  - path: "artifacts/corporate-website/public/images/service-banner.png"
+    description: "Engineer working with complex industrial calibration equipment, focused, professional, shallow depth of field, cool technical color grading"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated React Query hooks from @workspace/api-client-react
+  - Implementing fallback mock data if API returns empty arrays to ensure UI always looks populated for preview
+  - Quotation feature is purely a lead generation form, not e-commerce (no payment)
